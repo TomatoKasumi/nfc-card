@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有些话，想说给你听</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top left,#fff6da,transparent 65%),#f7e1db;color:#503731;font:16px system-ui,sans-serif}
+main{width:min(100%,370px);text-align:center;background:#fffdf7;border:1px solid white;border-radius:24px;box-shadow:0 18px 50px #78493220;padding:40px 26px}
+small{letter-spacing:4px;color:#945345;font:italic 18px Georgia}
+svg{display:block;width:160px;margin:30px auto;transform:rotate(-7deg);filter:drop-shadow(0 8px 6px #9a55461c)}
+h1{font:600 clamp(20px,5.8vw,25px) Georgia,"Songti SC",serif;margin:0}
+p{font-size:14px;color:#795c53;margin:12px 0 28px}
+button{border:none;border-radius:40px;background:#b5493d;color:white;font:600 17px system-ui;width:100%;padding:15px;cursor:pointer}
+button:disabled{background:#86665e;cursor:default}
+input{width:100%;height:36px;margin:14px 0 0;accent-color:#b5493d}
+div{display:flex;justify-content:space-between;font:13px monospace;color:#795c53}
+</style>
+<main>
+<small>For you</small>
+<svg viewBox="0 0 180 130" aria-hidden="true">
+<rect x="10" y="14" width="160" height="108" rx="7" fill="#f4b4a0"/>
+<path d="M12 120L90 56L168 120" fill="#ffcab3"/>
+<path d="M10 19Q10 14 17 14H163Q170 14 170 19L96 78Q90 83 84 78Z" fill="#ffddc8"/>
+<path d="M90 88C42 56 82 41 90 59C98 41 138 56 90 88" fill="#c34739"/>
+</svg>
+<h1>有些话，想说给你听</h1>
+<p id="note" role="status">愿你每天都有值得微笑的小事。</p>
+<audio preload="metadata"></audio>
+<button disabled>录音准备中</button>
+<input type="range" min="0" max="100" step="0.1" value="0" aria-label="播放进度" disabled>
+<div><span>0:00</span><span>–:––</span></div>
+</main>
+<script>
+const a=document.querySelector('audio'), b=document.querySelector('button'),
+r=document.querySelector('input'), [now,total]=document.querySelectorAll('span'),
+note=document.querySelector('#note'), wish=note.textContent;
+const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function render(){
+ b.textContent=a.ended?'↻ 重播':a.paused?'▶ 播放':'Ⅱ 暂停';
+ now.textContent=time(a.currentTime);
+ if(Number.isFinite(a.duration)&&a.duration>0){
+  r.disabled=false;
+  r.value=100*a.currentTime/a.duration;
+  total.textContent=time(a.duration);
+ }
+}
+for(const e of ['loadedmetadata','durationchange','timeupdate','play','pause','ended'])a.addEventListener(e,render);
+r.oninput=()=>a.currentTime=a.duration*r.value/100;
+function retry(){note.textContent='暂时无法播放，请检查网络后重试。';b.textContent='重新加载'}
+a.onerror=retry;
+b.onclick=async()=>{
+ if(!a.paused)return a.pause();
+ note.textContent=wish;
+ if(a.error)a.load();
+ if(a.ended)a.currentTime=0;
+ try{await a.play()}catch(e){if(e.name!=='AbortError')retry()}
+};
+async function checkRecording(){try{const ready=location.protocol==='file:'||(await fetch('voice.mp3',{method:'HEAD',cache:'no-store'})).ok;
+if(ready){a.src='voice.mp3';b.disabled=false;render()}
+}catch{note.textContent='网络连接失败，请刷新页面重试。'}}checkRecording();
+</script>
+</html>
+
