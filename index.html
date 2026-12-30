@@ -8,7 +8,7 @@
 body{margin:0;background:radial-gradient(ellipse at top left,#fff6e5,transparent 70%),#f5dfdb;color:#623931;font:15px system-ui,sans-serif}
 main{margin:auto;width:min(100%,480px);text-align:center;padding:12px 14px max(12px,env(safe-area-inset-bottom))}
 h1{margin:0 0 12px;font:600 18px/26px "Songti SC",serif;letter-spacing:3px}
-video{display:block;margin:auto;width:100%;height:calc(100vh - 154px);height:calc(100svh - 154px);min-height:280px;object-fit:contain;cursor:pointer;filter:drop-shadow(0 5px 8px #69392722)}
+video{display:block;margin:auto;width:100%;height:calc(100vh - 260px);height:calc(100svh - 260px);min-height:280px;object-fit:contain;cursor:pointer;filter:drop-shadow(0 5px 8px #69392722)}
 video:fullscreen{height:100%;filter:none;background:black}
 section{display:flex;gap:10px;align-items:center;font:13px monospace}
 input{min-width:0;flex:1;height:36px;accent-color:#a5433e}
@@ -16,11 +16,12 @@ footer{display:flex;justify-content:center;gap:12px}
 button{border:0;border-radius:28px;padding:12px 20px;font:600 16px system-ui;background:#a5433e;color:white;cursor:pointer}
 #full{background:#fff9f3;color:#833930}
 p{margin:4px}
-</style>
+#pair{display:block;width:100%;height:88px;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}aside{font-size:12px;color:#885a53;line-height:18px}</style>
 <main>
 <h1>一封有声的信 ♡</h1>
 <video poster="cover.jpg" src="card.mp4" playsinline webkit-playsinline preload="metadata" aria-label="祝福视频"></video>
-<section><span>0:00</span><input type="range" min="0" max="100" step="0.01" value="0" aria-label="播放进度" disabled><span>3:04</span></section>
+<canvas id="pair" role="button" tabindex="0" aria-label="点一下打招呼，连点两下抱抱"></canvas>
+<aside>点一下打招呼 · 连点两下抱抱</aside><section><span>0:00</span><input type="range" min="0" max="100" step="0.01" value="0" aria-label="播放进度" disabled><span>3:04</span></section>
 <footer><button>▶ 播放视频</button><button id="full">全屏</button></footer>
 <p id="note" role="status"></p>
 </main><script>
@@ -61,5 +62,84 @@ a.onwaiting=()=>note.textContent='视频加载中…';
 a.onplaying=()=>note.textContent='';
 if(a.error)retry();else render();
 </script>
-</html>
+<script>
+(()=>{
+const el=document.querySelector('#pair'),g=el.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)');
+const ink='#35232c',skin='#ffcfaa',pink='#ed5577',milk='#fff9ec';
+function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function heart(x,y,s=1){
+ g.save();g.translate(x,y);g.scale(s,s);
+ [2,3,3,2,1,0].forEach((w,i)=>box(-w,i,w*2+1,1,'#df355b'));
+ box(0,0,1,1,'#ffdfda');box(-2,1,1,1,'#fff');g.restore()
+}
+function person(girl,x,y,side,step,hug,wave,blink){
+ g.save();g.translate(x,y);g.scale(side,1);
+ const hair=girl?'#30232c':'#49302b',coat=girl?pink:milk;
+ if(girl){box(-9,-18,16,15,ink);box(-10,-11,3,7,hair)}
+ for(let i of [-1,1]){
+  let d=i*step,l=d<0?1:0;
+  box(i*2-2+d,-5,4,5-l,ink);box(i*2-1+d,-5,2,3-l,girl?skin:'#62748a');
+  box(i*2-2+d,-2-l,5,2,ink);box(i*2-1+d,-2-l,3,1,milk)
+ }
+ g.translate(0,-Math.abs(step));
+ box(-5,-13,10,9,ink);box(-4,-12,8,7,coat);
+ box(-4,-6,8,1,girl?'#c63659':'#dbc8ad');
+ if(girl){box(-1,-12,2,6,milk);box(-4,-11,8,1,'#ff91a4')}
+ else {box(-4,-12,2,6,'#64735c');box(2,-12,2,6,'#64735c')}
+ box(-7,-11,3,5,ink);box(-6,-11,2,4,coat);
+ box(-7,wave?-13:-8,3,3,skin);
+ if(wave){box(-8,-15,1,3,skin);box(-6,-15,1,3,skin)}
+ box(4,-10,6,3,ink);box(4,-10,4,2,coat);box(8,-10,3,2,skin);
+ g.translate(hug?1:0,0);
+ for(const [i,w] of [4,6,7,8,8,9,9,9,9,9,9,9,8,8,7,6,4].entries()){
+  box(-w,-28+i,2*w,1,ink);box(1-w,-28+i,2*w-2,1,hair)
+ }
+ box(-6,-22,13,8,skin);box(-4,-14,9,2,skin);box(-7,-19,2,3,skin);
+ const fringe=girl?[6,4,3,2,1,0,0,0,0,1,1,2,3]:[4,2,3,2,1,3,2,1,0,2,3,2,1];
+ fringe.forEach((h,i)=>box(i-6,-22,1,h,hair));
+ box(-5,-25,4,1,girl?'#60454a':'#845544');box(-6,-24,2,1,'#78514b');
+ if(girl){box(-8,-22,4,2,milk);box(-7,-23,2,4,milk);box(-7,-22,2,2,'#f6ad48')}
+ for(let k of [-3,4]){
+  if(!girl){box(k-2,-20,5,1,ink);box(k-2,-15,5,1,ink);box(k-3,-19,1,4,ink);box(k+2,-19,1,4,ink);box(k-2,-19,1,1,milk)}
+  box(k-1,-18,2,blink?1:3,ink);
+  if(!blink)box(k-1,-18,1,1,milk);
+  box(k-1,-15+(girl?0:1),3,1,'#fa8c87')
+ }
+ if(!girl)box(-1,-19,3,1,ink);
+ box(0,-14,2,1,'#ac5050');g.restore()
+}
+let center=0,prev=-1000,start=-5000,mode=0,t=0,last=0;
+function draw(now){
+ const age=now-start,active=age<2200;
+ if(!active&&!still.matches)t+=Math.min(80,now-last);
+ last=now;
+ const W=el.width=Math.round(el.clientWidth/2);el.height=44;
+ const pos=Math.round(W/2+Math.sin(t/4200)*(W/2-30));
+ const hug=active?mode===2:!still.matches&&Math.abs(Math.cos(t/4200))<.19;
+ center=pos*2;const gap=hug?8:10;
+ for(let x=6;x<W;x+=13){
+  box(x,42,5,1,'#d9b7aa');
+  if(x%3===0){box(x,38,1,4,'#849863');box(x-2,39,2,1,'#849863');box(x-1,36,3,2,'#ed8791');box(x,35,1,3,milk)}
+ }
+ box(pos-17,41,34,2,'#cea798');
+ for(let i of [-1,1]){
+  const wave=active&&!hug&&i===mode;
+  const jump=wave&&!still.matches?Math.round(4*Math.abs(Math.sin(age/200))):0;
+  person(i===1,pos+i*gap,42-(i<0?1:0)-jump,-i,active||hug?0:[0,1,0,-1][Math.floor(t/155)%4],hug,wave,hug||t%3500>3330)
+ }
+ heart(pos,3+Math.round(Math.sin(t/380)));
+ if(active&&(!still.matches||age<2050))for(let i of [-1,1])heart(pos+i*17,Math.round(10-(age%1100)/135),.8)
+}
+function tap(x){
+ const n=performance.now();mode=n-prev<450?2:x<center?-1:1;
+ prev=n;start=n;draw(n)
+}
+el.onclick=e=>tap(e.offsetX);
+el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();tap(0)}};
+draw(performance.now());
+setInterval(()=>{if(!document.hidden&&(!still.matches||performance.now()-start<2400))draw(performance.now())},60)
+})();
+</script></html>
+
+
 
