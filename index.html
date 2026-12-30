@@ -5,39 +5,31 @@
 <title>有些话，想说给你听</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top left,#fff6da,transparent 65%),#f7e1db;color:#503731;font:16px system-ui,sans-serif}
-main{width:min(100%,370px);text-align:center;background:#fffdf7;border:1px solid white;border-radius:24px;box-shadow:0 18px 50px #78493220;padding:40px 26px}
-small{letter-spacing:4px;color:#945345;font:italic 18px Georgia}
-svg{display:block;width:160px;margin:30px auto;transform:rotate(-7deg);filter:drop-shadow(0 8px 6px #9a55461c)}
-h1{font:600 clamp(20px,5.8vw,25px) Georgia,"Songti SC",serif;margin:0}
-p{font-size:14px;color:#795c53;margin:12px 0 28px}
-button{border:none;border-radius:40px;background:#b5493d;color:white;font:600 17px system-ui;width:100%;padding:15px;cursor:pointer}
-button:disabled{background:#86665e;cursor:default}
-input{width:100%;height:36px;margin:14px 0 0;accent-color:#b5493d}
-div{display:flex;justify-content:space-between;font:13px monospace;color:#795c53}
+body{margin:0;background:radial-gradient(ellipse at top left,#fff6e5,transparent 70%),#f5dfdb;color:#623931;font:15px system-ui,sans-serif}
+main{margin:auto;width:min(100%,480px);text-align:center;padding:12px 14px max(12px,env(safe-area-inset-bottom))}
+h1{margin:0 0 12px;font:600 18px/26px "Songti SC",serif;letter-spacing:3px}
+video{display:block;margin:auto;width:100%;height:calc(100vh - 154px);height:calc(100svh - 154px);min-height:280px;object-fit:contain;cursor:pointer;filter:drop-shadow(0 5px 8px #69392722)}
+video:fullscreen{height:100%;filter:none;background:black}
+section{display:flex;gap:10px;align-items:center;font:13px monospace}
+input{min-width:0;flex:1;height:36px;accent-color:#a5433e}
+footer{display:flex;justify-content:center;gap:12px}
+button{border:0;border-radius:28px;padding:12px 20px;font:600 16px system-ui;background:#a5433e;color:white;cursor:pointer}
+#full{background:#fff9f3;color:#833930}
+p{margin:4px}
 </style>
 <main>
-<small>For you</small>
-<svg viewBox="0 0 180 130" aria-hidden="true">
-<rect x="10" y="14" width="160" height="108" rx="7" fill="#f4b4a0"/>
-<path d="M12 120L90 56L168 120" fill="#ffcab3"/>
-<path d="M10 19Q10 14 17 14H163Q170 14 170 19L96 78Q90 83 84 78Z" fill="#ffddc8"/>
-<path d="M90 88C42 56 82 41 90 59C98 41 138 56 90 88" fill="#c34739"/>
-</svg>
-<h1>有些话，想说给你听</h1>
-<p id="note" role="status">愿你每天都有值得微笑的小事。</p>
-<audio preload="metadata"></audio>
-<button disabled>录音准备中</button>
-<input type="range" min="0" max="100" step="0.1" value="0" aria-label="播放进度" disabled>
-<div><span>0:00</span><span>–:––</span></div>
-</main>
-<script>
-const a=document.querySelector('audio'), b=document.querySelector('button'),
+<h1>一封有声的信 ♡</h1>
+<video poster="cover.jpg" src="card.mp4" playsinline webkit-playsinline preload="metadata" aria-label="祝福视频"></video>
+<section><span>0:00</span><input type="range" min="0" max="100" step="0.01" value="0" aria-label="播放进度" disabled><span>3:04</span></section>
+<footer><button>▶ 播放视频</button><button id="full">全屏</button></footer>
+<p id="note" role="status"></p>
+</main><script>
+const a=document.querySelector('video'), b=document.querySelector('button'),
 r=document.querySelector('input'), [now,total]=document.querySelectorAll('span'),
 note=document.querySelector('#note'), wish=note.textContent;
 const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function render(){
- b.textContent=a.ended?'↻ 重播':a.paused?'▶ 播放':'Ⅱ 暂停';
+ b.textContent=a.ended?'↻ 重播':a.paused?'▶ 播放视频':'Ⅱ 暂停';
  now.textContent=time(a.currentTime);
  if(Number.isFinite(a.duration)&&a.duration>0){
   r.disabled=false;
@@ -56,9 +48,18 @@ b.onclick=async()=>{
  if(a.ended)a.currentTime=0;
  try{await a.play()}catch(e){if(e.name!=='AbortError')retry()}
 };
-async function checkRecording(){try{const ready=location.protocol==='file:'||(await fetch('voice.mp3',{method:'HEAD',cache:'no-store'})).ok;
-if(ready){a.src='voice.mp3';b.disabled=false;render()}
-}catch{note.textContent='网络连接失败，请刷新页面重试。'}}checkRecording();
+a.onclick=()=>{if(!a.controls)b.click()};
+const full=document.querySelector('#full');
+full.onclick=async()=>{
+ try{
+  if(a.webkitEnterFullscreen)a.webkitEnterFullscreen();
+  else await a.requestFullscreen();
+ }catch{a.controls=true;note.textContent='请使用视频右下角的全屏按钮。'}
+};
+document.onfullscreenchange=()=>a.controls=!!document.fullscreenElement;
+a.onwaiting=()=>note.textContent='视频加载中…';
+a.onplaying=()=>note.textContent='';
+if(a.error)retry();else render();
 </script>
 </html>
 
